@@ -36,8 +36,9 @@ let ShiftsController = class ShiftsController {
     findAll() {
         return this.shiftsService.findAll();
     }
-    findOne(id) {
-        return this.shiftsService.findOne(+id);
+    findOne(id, req) {
+        const user = req.user;
+        return this.shiftsService.findOne(+id, user);
     }
     update(id, updateShiftDto) {
         return this.shiftsService.update(+id, updateShiftDto);
@@ -78,9 +79,11 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id'),
     (0, throttler_1.Throttle)({ long: {} }),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], ShiftsController.prototype, "findOne", null);
 __decorate([

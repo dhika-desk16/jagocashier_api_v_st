@@ -52,8 +52,13 @@ export class ShiftsController {
 
   @Get(':id')
   @Throttle({ long: {} })
-  findOne(@Param('id') id: string) {
-    return this.shiftsService.findOne(+id);
+  @UseGuards(JwtAuthGuard)
+  findOne(
+    @Param('id') id: string,
+    @Req() req: Request & { user: AuthUserInterface },
+  ) {
+    const user = req.user;
+    return this.shiftsService.findOne(+id, user);
   }
 
   @Patch(':id')

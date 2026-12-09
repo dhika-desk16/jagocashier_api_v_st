@@ -99,9 +99,14 @@ export class ShiftsService {
     return this.prisma.shift.findMany();
   }
 
-  findOne(id: number) {
-    return this.prisma.shift.findUnique({
-      where: { id },
+  findOne(id: number, user: AuthUserInterface) {
+    const userId = Number(user.userId);
+
+    return this.prisma.shift.findFirst({
+      where: {
+        id,
+        userId,
+      },
     });
   }
 

@@ -91,8 +91,14 @@ let ShiftsService = class ShiftsService {
     findAll() {
         return this.prisma.shift.findMany();
     }
-    findOne(id) {
-        return `This action returns a #${id} shift`;
+    findOne(id, user) {
+        const userId = Number(user.userId);
+        return this.prisma.shift.findFirst({
+            where: {
+                id,
+                userId,
+            },
+        });
     }
     update(id, updateShiftDto) {
         return `This action updates a #${id} shift`;

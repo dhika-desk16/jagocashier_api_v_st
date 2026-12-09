@@ -15,11 +15,11 @@ export declare class ShiftsController {
             updatedAt: Date;
             id: number;
             storeId: number;
+            userId: number;
             openingCash: import("generated/prisma/runtime/library").Decimal;
             closingCash: import("generated/prisma/runtime/library").Decimal | null;
             expectedCash: import("generated/prisma/runtime/library").Decimal | null;
             variance: import("generated/prisma/runtime/library").Decimal | null;
-            userId: number;
             openedAt: Date;
             closedAt: Date | null;
             status: string;
@@ -35,11 +35,11 @@ export declare class ShiftsController {
             updatedAt: Date;
             id: number;
             storeId: number;
+            userId: number;
             openingCash: import("generated/prisma/runtime/library").Decimal;
             closingCash: import("generated/prisma/runtime/library").Decimal | null;
             expectedCash: import("generated/prisma/runtime/library").Decimal | null;
             variance: import("generated/prisma/runtime/library").Decimal | null;
-            userId: number;
             openedAt: Date;
             closedAt: Date | null;
             status: string;
@@ -51,17 +51,33 @@ export declare class ShiftsController {
         updatedAt: Date;
         id: number;
         storeId: number;
+        userId: number;
         openingCash: import("generated/prisma/runtime/library").Decimal;
         closingCash: import("generated/prisma/runtime/library").Decimal | null;
         expectedCash: import("generated/prisma/runtime/library").Decimal | null;
         variance: import("generated/prisma/runtime/library").Decimal | null;
-        userId: number;
         openedAt: Date;
         closedAt: Date | null;
         status: string;
         notes: string | null;
     }[]>;
-    findOne(id: string): string;
+    findOne(id: string, req: Request & {
+        user: AuthUserInterface;
+    }): import("generated/prisma").Prisma.Prisma__ShiftClient<{
+        createdAt: Date;
+        updatedAt: Date;
+        id: number;
+        storeId: number;
+        userId: number;
+        openingCash: import("generated/prisma/runtime/library").Decimal;
+        closingCash: import("generated/prisma/runtime/library").Decimal | null;
+        expectedCash: import("generated/prisma/runtime/library").Decimal | null;
+        variance: import("generated/prisma/runtime/library").Decimal | null;
+        openedAt: Date;
+        closedAt: Date | null;
+        status: string;
+        notes: string | null;
+    } | null, null, import("generated/prisma/runtime/library").DefaultArgs, import("generated/prisma").Prisma.PrismaClientOptions>;
     update(id: string, updateShiftDto: UpdateShiftDto): string;
     remove(id: string): string;
 }
