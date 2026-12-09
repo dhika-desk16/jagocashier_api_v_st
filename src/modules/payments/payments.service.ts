@@ -56,7 +56,7 @@ export class PaymentsService {
         }
 
         const given = new Decimal(line.amount);
-        const isCash = method.type === 'CASH';
+        const isCash = method.type.toLowerCase() === 'cash';
 
         if (!isCash && given.gt(remaining)) {
           throw new BadRequestException(
