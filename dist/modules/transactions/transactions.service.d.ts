@@ -10,9 +10,9 @@ export declare class TransactionsService {
         items: {
             createdAt: Date;
             id: string;
-            notes: string | null;
             productId: number;
             quantity: number;
+            notes: string | null;
             variantId: number | null;
             discountAmount: import("generated/prisma/runtime/library").Decimal;
             subtotal: import("generated/prisma/runtime/library").Decimal;
@@ -25,9 +25,9 @@ export declare class TransactionsService {
         id: string;
         code: string;
         storeId: number;
+        customerId: string | null;
         userId: number;
         status: string;
-        customerId: string | null;
         discountAmount: import("generated/prisma/runtime/library").Decimal;
         subtotal: import("generated/prisma/runtime/library").Decimal;
         taxAmount: import("generated/prisma/runtime/library").Decimal;
@@ -41,9 +41,9 @@ export declare class TransactionsService {
         id: string;
         code: string;
         storeId: number;
+        customerId: string | null;
         userId: number;
         status: string;
-        customerId: string | null;
         discountAmount: import("generated/prisma/runtime/library").Decimal;
         subtotal: import("generated/prisma/runtime/library").Decimal;
         taxAmount: import("generated/prisma/runtime/library").Decimal;
