@@ -36,6 +36,9 @@ let ShiftsController = class ShiftsController {
     findAll() {
         return this.shiftsService.findAll();
     }
+    getCurrentShift(req) {
+        return this.shiftsService.findCurrent(req.user);
+    }
     findOne(id, req) {
         const user = req.user;
         return this.shiftsService.findOne(+id, user);
@@ -76,6 +79,15 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], ShiftsController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('current'),
+    (0, throttler_1.Throttle)({ long: {} }),
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], ShiftsController.prototype, "getCurrentShift", null);
 __decorate([
     (0, common_1.Get)(':id'),
     (0, throttler_1.Throttle)({ long: {} }),

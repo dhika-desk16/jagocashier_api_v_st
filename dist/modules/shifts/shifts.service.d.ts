@@ -71,6 +71,21 @@ export declare class ShiftsService {
         status: string;
         notes: string | null;
     } | null, null, import("generated/prisma/runtime/library").DefaultArgs, import("generated/prisma").Prisma.PrismaClientOptions>;
+    findCurrent(user: AuthUserInterface): import("generated/prisma").Prisma.Prisma__ShiftClient<{
+        createdAt: Date;
+        updatedAt: Date;
+        id: number;
+        storeId: number;
+        openingCash: import("generated/prisma/runtime/library").Decimal;
+        closingCash: import("generated/prisma/runtime/library").Decimal | null;
+        expectedCash: import("generated/prisma/runtime/library").Decimal | null;
+        variance: import("generated/prisma/runtime/library").Decimal | null;
+        userId: number;
+        openedAt: Date;
+        closedAt: Date | null;
+        status: string;
+        notes: string | null;
+    } | null, null, import("generated/prisma/runtime/library").DefaultArgs, import("generated/prisma").Prisma.PrismaClientOptions>;
     update(id: number, updateShiftDto: UpdateShiftDto): string;
     remove(id: number): string;
 }

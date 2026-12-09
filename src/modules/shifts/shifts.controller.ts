@@ -50,6 +50,13 @@ export class ShiftsController {
     return this.shiftsService.findAll();
   }
 
+  @Get('current')
+  @Throttle({ long: {} })
+  @UseGuards(JwtAuthGuard)
+  getCurrentShift(@Req() req: Request & { user: AuthUserInterface }) {
+    return this.shiftsService.findCurrent(req.user);
+  }
+
   @Get(':id')
   @Throttle({ long: {} })
   @UseGuards(JwtAuthGuard)

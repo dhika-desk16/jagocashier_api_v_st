@@ -100,6 +100,18 @@ let ShiftsService = class ShiftsService {
             },
         });
     }
+    findCurrent(user) {
+        const userId = Number(user.userId);
+        return this.prisma.shift.findFirst({
+            where: {
+                userId,
+                status: 'OPEN',
+            },
+            orderBy: {
+                openedAt: 'desc',
+            },
+        });
+    }
     update(id, updateShiftDto) {
         return `This action updates a #${id} shift`;
     }

@@ -110,6 +110,20 @@ export class ShiftsService {
     });
   }
 
+  findCurrent(user: AuthUserInterface) {
+    const userId = Number(user.userId);
+
+    return this.prisma.shift.findFirst({
+      where: {
+        userId,
+        status: 'OPEN',
+      },
+      orderBy: {
+        openedAt: 'desc',
+      },
+    });
+  }
+
   update(id: number, updateShiftDto: UpdateShiftDto) {
     return `This action updates a #${id} shift`;
   }
