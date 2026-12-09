@@ -100,7 +100,9 @@ export class ShiftsService {
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} shift`;
+    return this.prisma.shift.findUnique({
+      where: { id },
+    });
   }
 
   update(id: number, updateShiftDto: UpdateShiftDto) {
