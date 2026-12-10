@@ -17,10 +17,10 @@ export declare class PaymentsService {
         id: string;
         status: string;
         notes: string | null;
+        paymentDate: Date;
         transactionId: string;
         paymentMethodId: number;
         amount: Prisma.Decimal;
         referenceNumber: string | null;
-        paymentDate: Date;
     }[]>>;
 }

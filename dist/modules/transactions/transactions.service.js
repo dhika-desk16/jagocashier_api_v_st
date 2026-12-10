@@ -129,12 +129,249 @@ let TransactionsService = class TransactionsService {
             }
         });
     }
-    async findAll() {
-        const transaction = await this.prisma.transaction.findMany();
-        return (0, response_helper_1.createResponse)(transaction);
+    async getTransactionAccess(userId) {
+        const parsedUserId = Number(userId);
+        if (!Number.isSafeInteger(parsedUserId) || parsedUserId <= 0) {
+            throw new common_1.BadRequestException('User ID tidak valid');
+        }
+        const user = await this.prisma.user.findUnique({
+            where: { id: parsedUserId },
+            select: {
+                id: true,
+                storeId: true,
+                isActive: true,
+                role: {
+                    select: {
+                        permissions: true,
+                    },
+                },
+            },
+        });
+        if (!user || !user.isActive) {
+            throw new common_1.ForbiddenException('Akses user tidak tersedia');
+        }
+        const permissions = user.role.permissions;
+        const isSuperAdmin = permissions?.all === true;
+        if (!isSuperAdmin && user.storeId === null) {
+            throw new common_1.ForbiddenException('User belum terhubung dengan toko');
+        }
+        return {
+            userId: user.id,
+            storeId: user.storeId,
+            isSuperAdmin,
+        };
     }
-    findOne(id) {
-        return `This action returns a #${id} transaction`;
+    async findAll(query, userId) {
+        const access = await this.getTransactionAccess(userId);
+        const page = query.page ?? 1;
+        const limit = query.limit ?? 10;
+        const skip = (page - 1) * limit;
+        const where = {};
+        if (!access.isSuperAdmin) {
+            where.storeId = access.storeId;
+        }
+        if (query.status) {
+            where.status = query.status;
+        }
+        if (query.fromDate || query.toDate) {
+            where.transactionDate = {};
+            if (query.fromDate) {
+                const from = new Date(query.fromDate);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(query.fromDate)) {
+                    from.setUTCHours(0, 0, 0, 0);
+                }
+                where.transactionDate.gte = from;
+            }
+            if (query.toDate) {
+                const to = new Date(query.toDate);
+                if (/^\d{4}-\d{2}-\d{2}$/.test(query.toDate)) {
+                    to.setUTCHours(0, 0, 0, 0);
+                    to.setUTCDate(to.getUTCDate() + 1);
+                    where.transactionDate.lt = to;
+                }
+                else {
+                    where.transactionDate.lte = to;
+                }
+            }
+            if (where.transactionDate.gte &&
+                where.transactionDate.lt &&
+                where.transactionDate.gte >= where.transactionDate.lt) {
+                throw new common_1.BadRequestException('Rentang tanggal transaksi tidak valid');
+            }
+            if (where.transactionDate.gte &&
+                where.transactionDate.lte &&
+                where.transactionDate.gte > where.transactionDate.lte) {
+                throw new common_1.BadRequestException('Rentang tanggal transaksi tidak valid');
+            }
+        }
+        if (query.search?.trim()) {
+            const search = query.search.trim();
+            where.OR = [
+                {
+                    code: {
+                        contains: search,
+                        mode: 'insensitive',
+                    },
+                },
+                {
+                    customer: {
+                        is: {
+                            fullName: {
+                                contains: search,
+                                mode: 'insensitive',
+                            },
+                        },
+                    },
+                },
+                {
+                    user: {
+                        fullName: {
+                            contains: search,
+                            mode: 'insensitive',
+                        },
+                    },
+                },
+            ];
+        }
+        const [transactions, total] = await Promise.all([
+            this.prisma.transaction.findMany({
+                where,
+                skip,
+                take: limit,
+                orderBy: [{ transactionDate: 'desc' }, { id: 'desc' }],
+                include: {
+                    customer: {
+                        select: {
+                            id: true,
+                            code: true,
+                            fullName: true,
+                            phone: true,
+                        },
+                    },
+                    user: {
+                        select: {
+                            id: true,
+                            username: true,
+                            fullName: true,
+                        },
+                    },
+                    shift: {
+                        select: {
+                            id: true,
+                            status: true,
+                            openedAt: true,
+                            closedAt: true,
+                        },
+                    },
+                    _count: {
+                        select: {
+                            items: true,
+                            payments: true,
+                        },
+                    },
+                },
+            }),
+            this.prisma.transaction.count({ where }),
+        ]);
+        const totalPages = Math.ceil(total / limit);
+        return (0, response_helper_1.createResponse)({
+            data: transactions,
+            meta: {
+                total,
+                page,
+                limit,
+                totalPages,
+                hasNext: page < totalPages,
+                hasPrev: page > 1,
+            },
+        });
+    }
+    async findOne(id, userId) {
+        const access = await this.getTransactionAccess(userId);
+        const where = {
+            id,
+        };
+        if (!access.isSuperAdmin) {
+            where.storeId = access.storeId;
+        }
+        const transaction = await this.prisma.transaction.findFirst({
+            where,
+            include: {
+                store: {
+                    select: {
+                        id: true,
+                        code: true,
+                        name: true,
+                    },
+                },
+                customer: {
+                    select: {
+                        id: true,
+                        code: true,
+                        fullName: true,
+                        phone: true,
+                        email: true,
+                    },
+                },
+                user: {
+                    select: {
+                        id: true,
+                        username: true,
+                        fullName: true,
+                        email: true,
+                    },
+                },
+                shift: {
+                    select: {
+                        id: true,
+                        status: true,
+                        openingCash: true,
+                        closingCash: true,
+                        openedAt: true,
+                        closedAt: true,
+                    },
+                },
+                items: {
+                    include: {
+                        product: {
+                            select: {
+                                id: true,
+                                sku: true,
+                                name: true,
+                            },
+                        },
+                        variant: {
+                            select: {
+                                id: true,
+                                name: true,
+                                type: true,
+                                sku: true,
+                                priceAdjustment: true,
+                            },
+                        },
+                    },
+                },
+                payments: {
+                    include: {
+                        paymentMethod: {
+                            select: {
+                                id: true,
+                                name: true,
+                                type: true,
+                            },
+                        },
+                    },
+                    orderBy: {
+                        paymentDate: 'asc',
+                    },
+                },
+                receivable: true,
+            },
+        });
+        if (!transaction) {
+            throw new common_1.NotFoundException('Transaksi tidak ditemukan');
+        }
+        return (0, response_helper_1.createResponse)(transaction);
     }
     update(id, updateTransactionDto) {
         return `This action updates a #${id} transaction`;

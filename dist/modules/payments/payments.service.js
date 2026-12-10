@@ -52,7 +52,7 @@ let PaymentsService = class PaymentsService {
                     throw new common_1.BadRequestException('Tagihan sudah terbayar penuh, hapus baris pembayaran berlebih');
                 }
                 const given = new Decimal(line.amount);
-                const isCash = method.type === 'CASH';
+                const isCash = method.type.toLowerCase() === 'cash';
                 if (!isCash && given.gt(remaining)) {
                     throw new common_1.BadRequestException(`Nominal ${method.name} melebihi sisa tagihan`);
                 }

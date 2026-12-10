@@ -16,10 +16,10 @@ export declare class PaymentsController {
         id: string;
         status: string;
         notes: string | null;
+        paymentDate: Date;
         transactionId: string;
         paymentMethodId: number;
         amount: import("generated/prisma/runtime/library").Decimal;
         referenceNumber: string | null;
-        paymentDate: Date;
     }[]>>;
 }
