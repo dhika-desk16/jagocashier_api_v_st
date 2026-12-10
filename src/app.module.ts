@@ -31,6 +31,7 @@ import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ConfigModule } from '@nestjs/config';
 import { ReceivablesModule } from './modules/receivables/receivables.module';
 import { InventoryBatchesModule } from './modules/inventory-batches/inventory-batches.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -79,6 +80,7 @@ import { InventoryBatchesModule } from './modules/inventory-batches/inventory-ba
       },
     ]),
     InventoryBatchesModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [

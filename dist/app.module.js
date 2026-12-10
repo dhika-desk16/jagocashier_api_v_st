@@ -39,6 +39,7 @@ const throttler_1 = require("@nestjs/throttler");
 const config_1 = require("@nestjs/config");
 const receivables_module_1 = require("./modules/receivables/receivables.module");
 const inventory_batches_module_1 = require("./modules/inventory-batches/inventory-batches.module");
+const dashboard_module_1 = require("./modules/dashboard/dashboard.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -91,6 +92,7 @@ exports.AppModule = AppModule = __decorate([
                 },
             ]),
             inventory_batches_module_1.InventoryBatchesModule,
+            dashboard_module_1.DashboardModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [
